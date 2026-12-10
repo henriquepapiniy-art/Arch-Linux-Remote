@@ -1,0 +1,21 @@
+name: Build Arch Linux Remote ISO
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare ArchISO
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y arch-install-scripts archiso
+
+      - name: Build ISO
+        run: |
+          echo "ArchISO profile not yet added"
+          echo "Next step will add the actual profile"
