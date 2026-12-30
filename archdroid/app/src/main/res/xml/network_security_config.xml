@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Only the Arch Linux ARM mirror may use plain HTTP (it redirects to HTTPS). -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">os.archlinuxarm.org</domain>
+    </domain-config>
+</network-security-config>
