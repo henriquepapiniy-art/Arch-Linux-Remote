@@ -31,6 +31,14 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Check Arch rootfs URL (report only)
+        run: |
+          for u in http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz https://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' -I --max-time 60 "$u" || echo ERR)
+            echo "$u -> $code" >> "$GITHUB_STEP_SUMMARY"
+            echo "$u -> $code"
+          done
+
       - name: Build debug APK
         run: gradle :app:assembleDebug --no-daemon
 
