@@ -47,12 +47,27 @@ class RootfsInstaller(private val context: Context) {
     }
 
     private fun download(url: URL, target: File, log: (String) -> Unit) {
-        val conn = url.openConnection() as HttpURLConnection
-        conn.connectTimeout = 15_000
-        conn.readTimeout = 60_000
-        conn.instanceFollowRedirects = true
-        conn.connect()
-        if (conn.responseCode !in 200..299) error("HTTP ${conn.responseCode} ao baixar $url")
+        // HttpURLConnection does not follow http -> https redirects, so follow them by hand.
+        var current = url
+        var conn: HttpURLConnection
+        var hops = 0
+        while (true) {
+            conn = current.openConnection() as HttpURLConnection
+            conn.connectTimeout = 15_000
+            conn.readTimeout = 60_000
+            conn.instanceFollowRedirects = false
+            conn.connect()
+            val code = conn.responseCode
+            if (code in 300..399 && hops < 5) {
+                val location = conn.getHeaderField("Location") ?: error("redirecionamento sem Location de $current")
+                current = URL(current, location)
+                conn.disconnect()
+                hops++
+                continue
+            }
+            if (code !in 200..299) error("HTTP $code ao baixar $current")
+            break
+        }
 
         val total = conn.contentLengthLong
         var done = 0L
