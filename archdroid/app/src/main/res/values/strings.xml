@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ArchDroid</string>
+    <string name="send">Enviar</string>
+    <string name="hint_command">Digite um comando</string>
+</resources>

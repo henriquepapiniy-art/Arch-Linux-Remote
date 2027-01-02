@@ -1,0 +1,48 @@
+name: Build ArchDroid APK
+
+on:
+  push:
+    branches: [archdroid-skeleton]
+    paths:
+      - 'archdroid/**'
+      - '.github/workflows/archdroid-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: archdroid
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Check Arch rootfs URL (report only)
+        run: |
+          for u in http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz https://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' -I --max-time 60 "$u" || echo ERR)
+            echo "$u -> $code" >> "$GITHUB_STEP_SUMMARY"
+            echo "$u -> $code"
+          done
+
+      - name: Build debug APK
+        run: gradle :app:assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archdroid-debug-apk
+          path: archdroid/app/build/outputs/apk/debug/app-debug.apk
